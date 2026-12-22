@@ -213,10 +213,7 @@ Both the slope and intercept will be `measurement` types, with the uncertainty b
 """
 function fit_linear_data(x::AbstractVector{<:Number}, y::AbstractVector{<:Number}; y_weights=missing)
     data = DataFrame(X=strip_measurement_to_value(x), Y=y)
-    if ismissing(y_weights)
-        y_weights = fill!(similar(y), 1)
-    end
-    ols = lm(@formula(Y ~ X), data;  wts = y_weights)
+    ols = ismissing(y_weights) ? lm(@formula(Y ~ X), data) : lm(@formula(Y ~ X), data; wts=y_weights)
     intercept, slope = coef(ols) .± stderror(ols)
     return slope, intercept
 end

@@ -2,7 +2,6 @@ using MembraneBase
 using Test
 using Measurements
 using BenchmarkTools
-using Revise
 using TaylorSeries
 
 @testset "MembraneBase.jl" begin
@@ -203,6 +202,16 @@ using TaylorSeries
         g_g_converted_back =  polymer_phase_mass_fractions_to_gpen_per_gpol(totals)
         concs_g_g = concentration(iso; step=1, pol_units=:g, gas_units=:g)
         @test concs_g_g ≈ g_g_converted_back
+
+        # mass fractions must not depend on which other steps are in the isotherm
+        all_mass_fracs = penetrant_mass_fractions(iso)
+        for step in 1:3
+            expected = ccpen_per_ccpol_to_mass_fractions(concentration(iso; step), 1.12, [4, 6])[2:end]
+            @test all_mass_fracs[step, :] ≈ expected
+            @test penetrant_mass_fractions(iso; step) ≈ expected
+            @test penetrant_mass_fractions(iso; step, component=2) ≈ expected[2]
+        end
+        @test penetrant_mass_fractions(iso; component=1) ≈ all_mass_fracs[:, 1]
 
         @test pressure(iso) == [2, 4, 6]
         @test pressure(iso; step=2) == 4
