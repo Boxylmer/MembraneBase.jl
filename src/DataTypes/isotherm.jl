@@ -345,14 +345,14 @@ function mass_sorbed(isotherm::IsothermData, polymer_mass_g::Number; component=:
     return _masses_sorbed
 end
 
-# NOT FULLY GENERIC YET: assumes that all other components are ≈ 0. Could circumvent this by adding the masses of the other components into the denominator
+"""
+    penetrant_mass_fractions(isotherm::IsothermData; component=:, step=:)
+Get the penetrant mass fractions in the polymer phase (polymer + *all* penetrants), evaluated independently at each step.
+"""
 function penetrant_mass_fractions(isotherm::IsothermData; component=:, step=:)
-    concs_g_g = concentration(isotherm; component=component, step=step, gas_units=:g, pol_units=:g)
-    all_concs_in_step = concentration(isotherm;step=step, gas_units=:g, pol_units=:g)
-    mass_fractions = concs_g_g ./ (1 .+ sum(all_concs_in_step))  # system = 1g pol + whatever g penetrant
-
-    return mass_fractions
-
+    concs_g_g = concentration(isotherm; gas_units=:g, pol_units=:g)  # [step, component]
+    mass_fractions = concs_g_g ./ (1 .+ sum(concs_g_g; dims=2))  # per step: 1 g pol + g of every penetrant
+    return IsothermHelperFunctions.get_data(mass_fractions; component=component, step=step)
 end
 
 "Get the final step before concentration starts to decrease. Returns missing if a step cannot be determined."
